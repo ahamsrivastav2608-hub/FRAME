@@ -1,0 +1,77 @@
+/* Color and motion accents shared across the site */
+:root{--motion-pink:#ff4da6;--motion-blue:#526dff;--motion-orange:#ff803e;--motion-lime:#c5ff35}
+.hero-art{background-color:#e4d8ee}
+.hero-art::before{
+  background:linear-gradient(120deg,#ff85b854,#8d8bff55,#baff7855,#ffae6455);
+  background-size:350% 350%;animation:color-flow 12s ease infinite;
+}
+.hero-art .orb-one{
+  background:radial-gradient(circle at 30% 22%,#fff4ba,#ff83ad 35%,#9b65ef 65%,#4058c4);
+  box-shadow:18px 25px 65px #8b4ff04a;
+}
+.hero-art .orb-two{background:radial-gradient(circle at 30% 25%,#f9ffad,#c4ff35 45%,#76a720);opacity:1}
+.hero-art .art-ring{border-color:#fff9}
+.hero-art .art-cross,.hero-art .art-label em{color:#6f35c7}
+.hero h1 span,.section h2 span,.faq h2 span{color:#8549d9}
+.ticker,.final-cta{background:linear-gradient(110deg,#c5ff35,#65e8ed,#a483ff,#ff83b6,#ffae64,#c5ff35);background-size:350% 350%;animation:color-flow 12s ease infinite}
+.ticker div{animation-duration:16s}
+.prompt-card{
+  background:linear-gradient(125deg,#25204c,#5436a2,#ae3d8c,#25204c);
+  background-size:300% 300%;animation:color-flow 14s ease infinite;
+}
+.prize-card{
+  background:linear-gradient(135deg,#a9d9ff,#bba1ff,#ffb0d5);
+  background-size:220% 220%;animation:color-flow 10s ease infinite;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s;
+}
+.prize-card.featured{background:linear-gradient(135deg,#c5ff35,#68edb4,#66cfff);background-size:220% 220%}
+.prize-card:nth-child(2){animation-delay:-3s}
+.prize-card:nth-child(3){animation-delay:-6s}
+.prize-card:hover{transform:translateY(-9px) rotate(-2deg);box-shadow:0 16px 30px #7345cb32}
+.button,.nav-cta,.under-link,.admin-item,.side-item,.export-btn,.sync-btn{
+  transition:background-color .25s,color .25s,transform .25s,box-shadow .25s;
+}
+.button:hover,.nav-cta:hover,.under-link:hover{color:#7336c7;transform:translateY(-2px)}
+.button-primary:hover,.button-light:hover{background:#703ccc;color:white;box-shadow:0 6px 22px #703ccc40}
+.navlinks a,.info-nav a{position:relative}
+.navlinks a::after,.info-nav a::after{
+  content:"";position:absolute;left:0;right:0;bottom:-5px;height:2px;
+  background:linear-gradient(90deg,var(--motion-pink),var(--motion-blue));
+  transform:scaleX(0);transform-origin:left;transition:transform .25s;
+}
+.navlinks a:hover::after,.info-nav a:hover::after{transform:scaleX(1)}
+.detail,.metric-card,.submit-panel,.table-card,.form-shell,.prompt-card,.prize-card{
+  animation:surface-in .65s both;
+}
+.detail:nth-child(2),.metric-card:nth-child(2),.prize-card:nth-child(2){animation-delay:.08s}
+.detail:nth-child(3),.metric-card:nth-child(3),.prize-card:nth-child(3){animation-delay:.16s}
+.detail:nth-child(4),.metric-card:nth-child(4){animation-delay:.24s}
+.prize-card,.prompt-card{animation-name:color-flow,surface-in;animation-duration:12s,.65s;animation-iteration-count:infinite,1;animation-timing-function:ease, ease-out}
+.admin-top,.dash-top,.form-brand{border-image:linear-gradient(90deg,#ff4da6,#526dff,#70e6aa,transparent) 1}
+.info-content h1 span,.admin-heading h1 span,.dash-welcome h1 span{color:#8549d9}
+.timeline h2 span,.final-cta h2 span{color:#a36aff}
+@keyframes color-flow{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes surface-in{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+.form-page,.info-page,.privacy{position:relative;isolation:isolate;overflow:hidden}
+.form-page::before,.info-page::before,.privacy::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:55vw;height:55vw;min-width:240px;min-height:240px;
+  right:-23%;top:5%;border-radius:42% 58% 65% 35%;
+  background:conic-gradient(#ff6eb5,#af82ff,#65e8ed,#c5ff35,#ffae64,#ff6eb5);
+  opacity:.22;filter:blur(22px);animation:ambient-orbit 18s linear infinite;
+}
+.admin-shell,.dashboard{background-image:radial-gradient(ellipse at 95% 0%,#bca6ff38,transparent 38%),radial-gradient(ellipse at 5% 95%,#72e8e62b,transparent 35%)}
+.admin-heading .section-kicker,.dash-welcome .section-kicker,.info-content .section-kicker{
+  color:#7840c8;
+}
+.metric-card:hover,.submit-panel:hover,.table-card:hover{
+  box-shadow:0 8px 28px #7951d51c;transition:box-shadow .3s;
+}
+@keyframes ambient-orbit{
+  0%{transform:rotate(0deg) scale(1)}
+  50%{transform:rotate(180deg) scale(1.12)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

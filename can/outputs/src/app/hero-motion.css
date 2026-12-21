@@ -1,0 +1,157 @@
+/* ==========================================================
+   HERO ARTWORK MOTION  (hero-motion.css)
+   What's inside:
+   1. Entrance: the arch rises, then the sphere, satellite, rings
+      and text fade in one after another
+   2. Sphere breathes, floats, shifts colour slowly and has a
+      moving shine
+   3. Satellite orbits, glows, and passes BEHIND then IN FRONT of
+      the sphere for a 3D feel
+   4. Rings drift and glowing dots run along them
+   5. Star twinkles and slowly changes colour
+   ========================================================== */
+
+/* ---------- Layer order (so the satellite can go behind/in front) ---------- */
+.hero-art .orb-one{z-index:2}
+.hero-art .art-ring{z-index:3}
+.hero-art .art-label,.hero-art .art-index,
+.hero-art .art-caption,.hero-art .art-cross{z-index:6}
+
+/* ---------- 1. Entrance ---------- */
+.hero-art{animation:arch-rise 1.2s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes arch-rise{
+  from{opacity:0;translate:0 40px}
+}
+
+/* ---------- 2. Main sphere ---------- */
+.hero-art .orb-one{
+  width:66%;height:auto;aspect-ratio:1;
+  left:50%;top:53%;
+  overflow:hidden;
+  animation:
+    sphere-breathe 7s ease-in-out infinite,
+    tint-shift 21s ease-in-out infinite,
+    orb-in 1.4s .25s cubic-bezier(.2,.8,.2,1) backwards;
+}
+/* soft light that slowly drifts across the sphere */
+.hero-art .orb-one::after{
+  content:"";position:absolute;inset:0;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.5),rgba(255,255,255,0) 46%);
+  animation:sphere-shine 9s ease-in-out infinite;
+}
+@keyframes sphere-breathe{
+  0%,100%{transform:translate(-50%,-50%) scale(1)}
+  50%{transform:translate(-50%,calc(-50% - 8px)) scale(1.035)}
+}
+@keyframes sphere-shine{
+  0%,100%{transform:translate(-6%,-4%);opacity:.65}
+  50%{transform:translate(18%,14%);opacity:1}
+}
+@keyframes orb-in{
+  from{opacity:0;scale:.7}
+}
+/* gentle colour shift: sage, then teal-ish, then lime-ish, then back */
+@keyframes tint-shift{
+  0%,100%{filter:hue-rotate(0deg) saturate(1)}
+  33%{filter:hue-rotate(-32deg) saturate(1.15)}
+  66%{filter:hue-rotate(28deg) saturate(1.12)}
+}
+
+/* ---------- 3. Satellite ---------- */
+.hero-art .orb-two{
+  width:17%;height:auto;aspect-ratio:1;
+  left:0;top:0;
+  offset-path:ellipse(38% 34% at 50% 53%);
+  offset-anchor:center;offset-rotate:0deg;
+  animation:
+    satellite-orbit 14s linear infinite,
+    satellite-depth 14s ease-in-out infinite,
+    satellite-tint 21s ease-in-out infinite,
+    orb-in 1.2s .55s cubic-bezier(.2,.8,.2,1) backwards;
+}
+@keyframes satellite-orbit{
+  from{offset-distance:0%}
+  to{offset-distance:100%}
+}
+/* small and behind at the top of the orbit, bigger and in front at the bottom */
+@keyframes satellite-depth{
+  0%{z-index:1;scale:.85}
+  24.9%{z-index:1}
+  25%{z-index:5}
+  50%{scale:1.12}
+  74.9%{z-index:5}
+  75%{z-index:1}
+  100%{z-index:1;scale:.85}
+}
+@keyframes satellite-tint{
+  0%,100%{filter:hue-rotate(0deg) drop-shadow(0 0 8px rgba(225,255,170,.55))}
+  33%{filter:hue-rotate(-32deg) drop-shadow(0 0 12px rgba(170,255,225,.7))}
+  66%{filter:hue-rotate(28deg) drop-shadow(0 0 12px rgba(235,255,150,.7))}
+}
+
+/* ---------- 4. Rings ---------- */
+.hero-art .art-ring{
+  width:88%;height:28%;left:6%;top:39%;
+  transform-origin:center;
+}
+.hero-art .ring-a{animation:ring-drift-a 13s ease-in-out infinite,ring-in 1.4s .8s ease-out backwards}
+.hero-art .ring-b{
+  width:70%;left:15%;top:40%;
+  animation:ring-drift-b 17s ease-in-out infinite,ring-in 1.4s 1s ease-out backwards;
+}
+@keyframes ring-drift-a{
+  0%,100%{transform:rotate(-28deg);opacity:.75}
+  50%{transform:rotate(-17deg);opacity:1}
+}
+@keyframes ring-drift-b{
+  0%,100%{transform:rotate(53deg);opacity:1}
+  50%{transform:rotate(66deg);opacity:.75}
+}
+@keyframes ring-in{
+  from{opacity:0;scale:.85}
+}
+/* a glowing dot that runs along each ring */
+.hero-art .art-ring::after{
+  content:"";position:absolute;left:0;top:0;
+  width:7px;height:7px;border-radius:50%;
+  background:#fff;
+  box-shadow:0 0 10px 3px rgba(255,255,255,.85);
+  offset-path:ellipse(50% 50% at 50% 50%);
+  offset-anchor:center;offset-rotate:0deg;
+  animation:ring-runner 9s linear infinite;
+}
+.hero-art .ring-b::after{animation-duration:12s;animation-direction:reverse}
+@keyframes ring-runner{
+  from{offset-distance:0%}
+  to{offset-distance:100%}
+}
+
+/* ---------- 5. Star ---------- */
+.hero-art .art-cross{
+  animation:
+    star-glow 5s ease-in-out infinite,
+    tint-shift 21s ease-in-out infinite;
+}
+@keyframes star-glow{
+  0%,100%{opacity:.65;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.25) rotate(18deg)}
+}
+
+/* ---------- Text entrance ---------- */
+.hero-art .art-caption{animation:text-rise 1s 1.1s cubic-bezier(.2,.8,.2,1) backwards}
+.hero-art .art-label,.hero-art .art-index{animation:text-rise .9s 1.3s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes text-rise{
+  from{opacity:0;translate:0 16px;filter:blur(4px)}
+}
+
+/* ---------- Respect "reduce motion" system setting ---------- */
+@media(prefers-reduced-motion:reduce){
+  .hero-art,
+  .hero-art .orb-one::after,
+  .hero-art .art-caption,.hero-art .art-label,.hero-art .art-index,
+  .hero-art .art-ring,.hero-art .art-ring::after,
+  .hero-art .art-cross{animation:none}
+  .hero-art .orb-one{animation:none;transform:translate(-50%,-50%)}
+  .hero-art .orb-two{animation:none;offset-path:none;left:15%;top:23%}
+  .hero-art .art-ring::after{display:none}
+}

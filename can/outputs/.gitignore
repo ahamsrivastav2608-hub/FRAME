@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.next-verify/
+.env
+.env.*.local
+coverage/
+*.log
+.neon
+.uploads/

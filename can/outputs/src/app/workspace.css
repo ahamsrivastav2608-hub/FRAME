@@ -1,0 +1,164 @@
+.overview-chart{height:170px;display:flex;align-items:flex-end;gap:5px;padding:15px 22px 20px}
+.overview-chart div{flex:1;min-width:2px;background:#9eae68;border-radius:3px 3px 0 0}
+.status-breakdown{padding:0 18px 12px}
+.status-breakdown>div{display:flex;justify-content:space-between;gap:16px;padding:12px 0;border-bottom:1px solid #eceee6;font-size:13px}
+.status-breakdown>div:last-child{border:0}
+.metric-card:hover,.admin-item:hover,.export-btn:hover{background:#f0f2e8}
+.info-page .nav{gap:20px}
+.info-nav{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;text-transform:capitalize}
+.info-nav a[aria-current=page]{text-decoration:underline}
+.info-content{max-width:720px;padding:75px 0 110px}
+.info-content h1{font-size:clamp(58px,10vw,110px);letter-spacing:-.085em;line-height:1;margin:24px 0 35px}
+.info-content h1 span{color:#899b43}
+.info-content h2{font-size:22px;margin:30px 0 10px}
+.info-content p,.info-content li{font-size:16px;line-height:1.8;color:#62645b}
+@media(max-width:620px){.info-page .nav{height:auto;min-height:70px;flex-wrap:wrap;padding:14px 0}.info-nav{gap:12px}.info-content{padding:45px 0 75px}.overview-chart{gap:3px}}
+@media(max-width:760px){.nav .navlinks{display:flex;order:3;width:100%;gap:20px;padding-bottom:12px}.nav:has(.navlinks){height:auto;min-height:66px;flex-wrap:wrap;padding-top:12px}}
+
+/* ==========================================================
+   TIMELINE: colour-shifting journey
+   A glowing marker travels through the 4 milestones. It changes
+   colour at every stop, leaves a gradient trail behind it, and
+   each milestone dot lights up with a pulse ring when it arrives.
+   One full loop takes 10 seconds.
+   Change the 4 colours below to restyle everything at once.
+   ========================================================== */
+.timeline{
+  --c1:#ff5f6d;   /* coral  - Open call        */
+  --c2:#ffb347;   /* amber  - Deadline         */
+  --c3:#dcff58;   /* lime   - Review period    */
+  --c4:#4dffc3;   /* mint   - Results          */
+}
+.timeline .timeline-row{position:relative;isolation:isolate}
+
+/* Gradient trail that grows behind the marker */
+.timeline .timeline-row::before{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  top:-1px;left:0;width:75%;height:2px;border-radius:2px;
+  background:linear-gradient(90deg,var(--c1),var(--c2),var(--c3),var(--c4));
+  clip-path:inset(0 100% 0 0);
+  animation:tl-fill 10s cubic-bezier(.65,0,.35,1) infinite;
+}
+
+/* Travelling marker (colour comes from "color" so the glow matches) */
+.timeline .timeline-row::after{
+  content:"";position:absolute;z-index:4;pointer-events:none;
+  top:-5px;left:0;width:10px;height:10px;border-radius:50%;
+  background:currentColor;color:var(--c1);
+  box-shadow:0 0 14px 3px currentColor;
+  transform:translateX(-50%);
+  opacity:0;
+  animation:tl-marker 10s cubic-bezier(.65,0,.35,1) infinite;
+}
+
+/* Milestone dots: dark until the marker reaches them */
+.timeline .dot,.timeline .dot.active{
+  z-index:3;
+  width:9px;height:9px;top:-5px;left:-4px;
+  background:#171814;border:1px solid #aaa;box-shadow:none;
+}
+.timeline .timeline-row>div:nth-child(1) .dot{animation:tl-dot-1 10s ease-out infinite;background:var(--c1);border-color:var(--c1)}
+.timeline .timeline-row>div:nth-child(2) .dot{animation:tl-dot-2 10s ease-out infinite}
+.timeline .timeline-row>div:nth-child(3) .dot{animation:tl-dot-3 10s ease-out infinite}
+.timeline .timeline-row>div:nth-child(4) .dot{animation:tl-dot-4 10s ease-out infinite}
+
+/* Marker: pauses at each stop (0%, 25%, 50%, 75%) and shifts colour on the way */
+@keyframes tl-marker{
+  0%{left:0;color:var(--c1);opacity:0}
+  3%{left:0;color:var(--c1);opacity:1}
+  8%{left:0;color:var(--c1)}
+  28%{left:25%;color:var(--c2)}
+  38%{left:25%;color:var(--c2)}
+  58%{left:50%;color:var(--c3)}
+  68%{left:50%;color:var(--c3)}
+  88%{left:75%;color:var(--c4)}
+  94%{left:75%;color:var(--c4);opacity:1}
+  97%{left:75%;color:var(--c4);opacity:0}
+  100%{left:0;color:var(--c1);opacity:0}
+}
+
+/* Trail reveal, timed exactly with the marker */
+@keyframes tl-fill{
+  0%,8%{clip-path:inset(0 100% 0 0);opacity:1}
+  28%,38%{clip-path:inset(0 66.667% 0 0)}
+  58%,68%{clip-path:inset(0 33.333% 0 0)}
+  88%,94%{clip-path:inset(0 0 0 0);opacity:1}
+  97%,100%{clip-path:inset(0 0 0 0);opacity:0}
+}
+
+/* Dot 1 lights up at the start */
+@keyframes tl-dot-1{
+  0%{background:var(--c1);border-color:var(--c1);box-shadow:0 0 0 0 var(--c1),0 0 10px var(--c1)}
+  8%{background:var(--c1);border-color:var(--c1);box-shadow:0 0 0 12px transparent,0 0 10px var(--c1)}
+  9%,94%{background:var(--c1);border-color:var(--c1);box-shadow:0 0 0 0 transparent,0 0 10px var(--c1)}
+  97%,100%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+}
+/* Dot 2 lights up when the marker arrives (28%) */
+@keyframes tl-dot-2{
+  0%,27%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+  28%{background:var(--c2);border-color:var(--c2);box-shadow:0 0 0 0 var(--c2),0 0 10px var(--c2)}
+  36%{background:var(--c2);border-color:var(--c2);box-shadow:0 0 0 12px transparent,0 0 10px var(--c2)}
+  37%,94%{background:var(--c2);border-color:var(--c2);box-shadow:0 0 0 0 transparent,0 0 10px var(--c2)}
+  97%,100%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+}
+/* Dot 3 lights up at 58% */
+@keyframes tl-dot-3{
+  0%,57%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+  58%{background:var(--c3);border-color:var(--c3);box-shadow:0 0 0 0 var(--c3),0 0 10px var(--c3)}
+  66%{background:var(--c3);border-color:var(--c3);box-shadow:0 0 0 12px transparent,0 0 10px var(--c3)}
+  67%,94%{background:var(--c3);border-color:var(--c3);box-shadow:0 0 0 0 transparent,0 0 10px var(--c3)}
+  97%,100%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+}
+/* Dot 4 lights up at 88% */
+@keyframes tl-dot-4{
+  0%,87%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+  88%{background:var(--c4);border-color:var(--c4);box-shadow:0 0 0 0 var(--c4),0 0 10px var(--c4)}
+  95%{background:var(--c4);border-color:var(--c4);box-shadow:0 0 0 12px transparent,0 0 10px var(--c4)}
+  96%{background:var(--c4);border-color:var(--c4);box-shadow:0 0 0 0 transparent,0 0 10px var(--c4)}
+  97%,100%{background:#171814;border-color:#aaa;box-shadow:0 0 0 0 transparent,0 0 0 0 transparent}
+}
+
+/* Mobile: timeline becomes vertical, animation runs top to bottom */
+@media(max-width:760px){
+  .timeline .timeline-row{display:grid;grid-template-columns:1fr;gap:0;border:0}
+  .timeline .timeline-row>div{min-height:105px;border:0;border-left:1px solid #ffffff30;padding:0 0 20px 22px}
+  .timeline .timeline-row::before{
+    top:0;left:-1px;width:2px;height:75%;
+    background:linear-gradient(180deg,var(--c1),var(--c2),var(--c3),var(--c4));
+    clip-path:inset(0 0 100% 0);
+    animation-name:tl-fill-v;
+  }
+  .timeline .timeline-row::after{
+    top:0;left:0;transform:translate(-50%,-50%);
+    animation-name:tl-marker-v;
+  }
+  .timeline .dot,.timeline .dot.active{top:-4px;left:-5px}
+  @keyframes tl-marker-v{
+    0%{top:0;color:var(--c1);opacity:0}
+    3%{top:0;color:var(--c1);opacity:1}
+    8%{top:0;color:var(--c1)}
+    28%{top:25%;color:var(--c2)}
+    38%{top:25%;color:var(--c2)}
+    58%{top:50%;color:var(--c3)}
+    68%{top:50%;color:var(--c3)}
+    88%{top:75%;color:var(--c4)}
+    94%{top:75%;color:var(--c4);opacity:1}
+    97%{top:75%;color:var(--c4);opacity:0}
+    100%{top:0;color:var(--c1);opacity:0}
+  }
+  @keyframes tl-fill-v{
+    0%,8%{clip-path:inset(0 0 100% 0);opacity:1}
+    28%,38%{clip-path:inset(0 0 66.667% 0)}
+    58%,68%{clip-path:inset(0 0 33.333% 0)}
+    88%,94%{clip-path:inset(0 0 0 0);opacity:1}
+    97%,100%{clip-path:inset(0 0 0 0);opacity:0}
+  }
+}
+
+/* Respect people who turn animations off in their system settings */
+@media(prefers-reduced-motion:reduce){
+  .timeline .timeline-row::before,
+  .timeline .timeline-row::after{display:none}
+  .timeline .timeline-row .dot{animation:none!important}
+  .timeline .timeline-row>div:nth-child(1) .dot{background:var(--c1);border-color:var(--c1)}
+}

@@ -1,0 +1,47 @@
+.scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+
+html body div.gate {
+  position: fixed; inset: 0; z-index: 1000; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 1rem; background: #000 !important;
+  transition: translate .9s cubic-bezier(.77,0,.18,1);
+}
+html body div.gate.open { translate: 0 -100%; }
+.gate span { font: 800 16vw/1 ui-monospace, monospace; cursor: pointer; }
+
+.guide { padding-inline: clamp(1rem, 5vw, 5rem); }
+.cards { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); padding: 0; list-style: none; }
+.cards li { border: 1px solid #ffffff33; border-radius: 1rem; padding: 1.5rem; transition: rotate .3s, scale .3s, border-color .3s; }
+.cards li:hover { rotate: -2deg; scale: 1.04; border-color: #ff5a1f; }
+.guide label, .guide details { display: block; padding: 1rem 0; border-bottom: 1px solid #ffffff26; }
+.guide input { accent-color: #ff5a1f; width: 1.3rem; height: 1.3rem; margin-right: .75rem; }
+.guide label:has(:checked) { opacity: .5; text-decoration: line-through; }
+.guide summary { cursor: pointer; font-weight: 700; font-size: 1.5rem; }
+.guide .cta { display: inline-block; margin-top: 2rem; padding: 1rem 2rem; border: 2px solid #ff5a1f; border-radius: 99px; }
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .cards li, .guide label, .guide details {
+      animation: enter linear both; animation-timeline: view(); animation-range: entry 0% entry 90%;
+    }
+  }
+}
+@keyframes enter { from { opacity: 0; transform: translateX(-80px) scale(.9); } }
+@media (prefers-reduced-motion: reduce) { html body div.gate { transition: none; } }
+
+/* page.tsx extras */
+html { scroll-behavior: smooth; }
+.ticker { overflow: hidden; }
+html body .ticker div.ticker-track { display: flex; width: max-content; white-space: nowrap; animation: slide 30s linear infinite; }
+html body div.orb-one { background-color: #ff5a1f !important; }
+html body div.orb-two { background-color: #7b2dff !important; }
+.orb { animation: float 6s ease-in-out infinite alternate; }
+.orb-two { animation-delay: -3s; }
+@keyframes float { to { translate: 0 -30px; scale: 1.08; } }
+.art-cross { animation: spin 10s linear infinite; }
+@keyframes spin { to { rotate: 360deg; } }
+html body .timeline i.dot { background: #777; }
+html body .timeline i.dot.active { background: #ff5a1f; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html body .ticker div.ticker-track, .orb, .art-cross { animation: none; }
+}
