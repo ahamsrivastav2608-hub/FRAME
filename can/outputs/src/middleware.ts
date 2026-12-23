@@ -1,3 +1,4 @@
+
 import { auth } from "@/lib/auth/server";
 
 export default auth.middleware({
@@ -12,6 +13,7 @@ export default auth.middleware({
     "/api/login",
     "/api/register",
     "/api/submissions",
+    "/api/cron/sheets",
   ],
 });
 
