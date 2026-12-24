@@ -1,46 +1,43 @@
 import { db } from "@/lib/db";
-import { getDriveAccessToken, getDriveConfig } from "@/lib/google-drive";
+
+type SheetRow = {
+  name: string; email: string; status: string;
+  videoLink?: string; phone?: string;
+};
+
+// action "signin" only adds missing rows; "sync" also updates existing rows
+export async function sendToSheet(action: "signin" | "sync", rows: SheetRow[]) {
+  const url = process.env.SHEET_WEBHOOK_URL;
+  const secret = process.env.SHEET_SECRET;
+  if (!url || !secret) throw new Error("Google Sheets is not configured.");
+  const response = await fetch(url, {
+    method: "POST",
+    body: JSON.stringify({ secret, action, rows }),
+    signal: AbortSignal.timeout(action === "signin" ? 5000 : 45000),
+  });
+  if (!response.ok) throw new Error(`Sheets bridge returned HTTP ${response.status}.`);
+  const result = await response.json() as { ok: boolean; error?: string };
+  if (!result.ok) throw new Error(result.error || "Sheets bridge failed.");
+}
+
+// Never blocks login if the Sheet is down
+export async function recordSignIn(name: string, email: string) {
+  try {
+    await sendToSheet("signin", [{ name, email: email.toLowerCase(), status: "SIGNED_IN" }]);
+  } catch (error) {
+    console.error("Sheet sign-in row failed", error);
+  }
+}
 
 async function syncSubmissions(ids: string[]) {
-  const sheetId = process.env.GOOGLE_SHEET_ID;
-  const tab = process.env.GOOGLE_SHEET_TAB || "Submissions";
-  const { clientEmail, privateKey } = getDriveConfig();
-  if (!sheetId || !clientEmail || !privateKey) throw new Error("Google Sheets is not configured.");
   const submissions = await db.submission.findMany({
     where: { id: { in: [...new Set(ids)] } }, include: { user: true },
   });
   if (!submissions.length) return;
-  const token = await getDriveAccessToken(clientEmail, privateKey);
-  const base = `https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(sheetId)}`;
-  const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
-  const metadata = await fetch(`${base}?fields=sheets.properties`, { headers });
-  if (!metadata.ok) throw new Error(`Sheets metadata returned HTTP ${metadata.status}.`);
-  const info = await metadata.json() as { sheets?: { properties?: { title: string; sheetId: number; gridProperties?: { rowCount: number } } }[] };
-  const properties = info.sheets?.find((s) => s.properties?.title === tab)?.properties;
-  if (!properties) throw new Error(`The ${tab} sheet tab does not exist.`);
-  const lastRow = Math.max(...submissions.map((s) => s.sheetRow));
-  if ((properties.gridProperties?.rowCount ?? 0) < lastRow) {
-    const resize = await fetch(`${base}:batchUpdate`, {
-      method: "POST", headers,
-      body: JSON.stringify({ requests: [{ updateSheetProperties: {
-        properties: { sheetId: properties.sheetId, gridProperties: { rowCount: Math.ceil(lastRow / 1000) * 1000 } },
-        fields: "gridProperties.rowCount",
-      } }] }),
-    });
-    if (!resize.ok) throw new Error(`Sheets resize returned HTTP ${resize.status}.`);
-  }
-  const quotedTab = "'" + tab.replaceAll("'", "''") + "'";
-  const data = [
-    { range: `${quotedTab}!A1:G1`, values: [["Submission ID", "Name", "Email", "Phone", "Video", "Submitted", "Status"]] },
-    ...submissions.map((s) => ({
-      range: `${quotedTab}!A${s.sheetRow}:G${s.sheetRow}`,
-      values: [[s.id, s.user.fullName, s.user.email, s.user.phone ?? "", s.videoUrl, s.submittedAt.toISOString(), s.status]],
-    })),
-  ];
-  const response = await fetch(`${base}/values:batchUpdate`, {
-    method: "POST", headers, body: JSON.stringify({ valueInputOption: "RAW", data }),
-  });
-  if (!response.ok) throw new Error(`Sheets update returned HTTP ${response.status}.`);
+  await sendToSheet("sync", submissions.map((s) => ({
+    name: s.user.fullName, email: s.user.email.toLowerCase(), status: s.status,
+    videoLink: s.videoUrl, phone: s.user.phone ?? "",
+  })));
   await db.submission.updateMany({
     where: { id: { in: submissions.map((s) => s.id) } }, data: { sheetsSyncedAt: new Date() },
   });
