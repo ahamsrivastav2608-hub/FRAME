@@ -1,6 +1,7 @@
 "use server";
 
 import { auth } from "@/lib/auth/server";
+import { recordSignIn } from "@/lib/sheets-jobs";
 import { redirect } from "next/navigation";
 
 export async function signInWithEmail(
@@ -14,7 +15,7 @@ export async function signInWithEmail(
     return { error: "Email and password are required." };
   }
 
-  const { error } = await auth.signIn.email({
+  const { data, error } = await auth.signIn.email({
     email,
     password,
   });
@@ -23,5 +24,6 @@ export async function signInWithEmail(
     return { error: error.message || "Failed to sign in." };
   }
 
+  await recordSignIn(data?.user?.name ?? "", email);
   redirect("/student");
 }
